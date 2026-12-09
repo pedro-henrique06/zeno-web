@@ -6,13 +6,17 @@ export type BankAccountType = 'Checking' | 'Savings' | 'CreditCard';
 export type BankTransactionKind = 'Pix' | 'Debit' | 'Credit' | 'Transfer' | 'Other';
 
 export interface ConnectSession {
+  /** cs_... */
+  id: string;
+  /** connect_url que o app abre no navegador. */
   url: string;
   expiresAt: string | null;
 }
 
 export interface BankConnection {
   id: string;
-  userId: string;
+  /** Dono da conexão (custom_label). Null se a conexão não tem dono conhecido. */
+  userId: string | null;
   institutionName: string;
   status: BankConnectionStatus;
   lastSyncAt: string | null;
@@ -45,9 +49,9 @@ export interface OpenFinanceSync {
   syncedAt: string;
 }
 
-/** Gera a URL de autorização do banco. Lança erro 402 se o usuário não tem plano pago. */
-export function createConnectSession(): Promise<ConnectSession> {
-  return unwrap(apiClient.post('/openfinance/connect'));
+/** Gera a sessão de autorização do banco. Lança erro 402 se o usuário não tem plano pago. */
+export function createConnectSession(bankId?: string): Promise<ConnectSession> {
+  return unwrap(apiClient.post('/openfinance/connect', { bankId }));
 }
 
 export function listBankConnections(): Promise<BankConnection[]> {
