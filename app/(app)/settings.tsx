@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { Alert, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Row, Screen, Section, Segmented, Txt } from '@/ui';
 import {
@@ -9,6 +9,12 @@ import {
   useSendTestNotification,
   useUpdateNotificationPreference,
 } from '@/hooks/useNotifications';
+import {
+  useConnectOpenFinance,
+  useDisconnectOpenFinance,
+  useOpenFinanceStatus,
+  useSyncOpenFinance,
+} from '@/hooks/useOpenFinance';
 import type { PushSetupResult } from '@/lib/pushToken';
 import { brand, useTheme } from '@/theme/ThemeContext';
 
@@ -24,6 +30,12 @@ export default function SettingsScreen() {
   const updatePreference = useUpdateNotificationPreference();
   const sendTest = useSendTestNotification();
   const [notice, setNotice] = useState<string | null>(null);
+  const bank = useOpenFinanceStatus();
+  const connectBank = useConnectOpenFinance();
+  const syncBank = useSyncOpenFinance();
+  const disconnectBank = useDisconnectOpenFinance();
+  const bankConnected = bank.data?.connected ?? false;
+  const bankBusy = connectBank.isPending || syncBank.isPending || disconnectBank.isPending;
 
   const zone = preference?.timeZoneId || DEFAULT_ZONE;
   const hour = preference?.sendHour ?? 9;
@@ -50,6 +62,33 @@ export default function SettingsScreen() {
     } else {
       disable.mutate({ dailyEnabled: false, sendHour: hour, timeZoneId: zone }, { onError: () => setNotice(t('push.error')) });
     }
+  };
+
+  const onConnectBank = () => {
+    setNotice(null);
+    connectBank.mutate(undefined, { onError: () => setNotice(t('openFinance.error')) });
+  };
+
+  const onSyncBank = () => {
+    setNotice(null);
+    syncBank.mutate(undefined, {
+      onSuccess: (r) => setNotice(t('openFinance.syncDone', { imported: r.imported, skipped: r.skipped })),
+      onError: () => setNotice(t('openFinance.syncError')),
+    });
+  };
+
+  const onDisconnectBank = () => {
+    Alert.alert(t('openFinance.disconnectTitle'), t('openFinance.disconnectMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('openFinance.disconnectConfirm'),
+        style: 'destructive',
+        onPress: () => {
+          setNotice(null);
+          disconnectBank.mutate(undefined, { onError: () => setNotice(t('openFinance.error')) });
+        },
+      },
+    ]);
   };
 
   return (
@@ -99,6 +138,40 @@ export default function SettingsScreen() {
                 });
               }}
             />
+          </View>
+        )}
+      </Section>
+      <Section title={t('openFinance.section')} footer={t('openFinance.footer')}>
+        <Row
+          icon="business-outline"
+          title={t('openFinance.title')}
+          subtitle={
+            bank.isError ? t('openFinance.error') : bankConnected ? t('openFinance.connected') : t('openFinance.notConnected')
+          }
+          last={!bankConnected}
+        />
+        {!bank.isLoading && !bankConnected && (
+          <View style={{ padding: 14 }}>
+            <Button
+              icon="link-outline"
+              title={connectBank.isPending ? t('openFinance.connecting') : t('openFinance.connect')}
+              loading={connectBank.isPending}
+              disabled={bankBusy}
+              onPress={onConnectBank}
+            />
+          </View>
+        )}
+        {bankConnected && (
+          <View style={{ padding: 14, gap: 10 }}>
+            <Button
+              variant="secondary"
+              icon="sync-outline"
+              title={syncBank.isPending ? t('openFinance.syncing') : t('openFinance.sync')}
+              loading={syncBank.isPending}
+              disabled={bankBusy}
+              onPress={onSyncBank}
+            />
+            <Button variant="ghost" title={t('openFinance.disconnect')} disabled={bankBusy} onPress={onDisconnectBank} />
           </View>
         )}
       </Section>

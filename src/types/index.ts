@@ -289,6 +289,20 @@ export interface ApiResponse<T> {
   errors: string[];
 }
 
+export interface OpenFinanceStatus {
+  connected: boolean;
+}
+
+export interface OpenFinanceAuthorization {
+  authorizationUrl: string;
+}
+
+export interface OpenFinanceSyncResult {
+  accounts: number;
+  imported: number;
+  skipped: number;
+}
+
 export interface Goal {
   id: string;
   name: string;
