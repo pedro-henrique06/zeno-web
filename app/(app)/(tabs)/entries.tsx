@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, type ScrollView } from 'react-native';
+import { Pressable, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Empty, ErrorState, Icon, Loading, Money, Screen, Txt, useAccent } from '@/ui';
@@ -25,7 +25,7 @@ export default function EntriesScreen() {
   const [editing, setEditing] = useState<Entry | null>(null);
   const [focusDate, setFocusDate] = useState<string | undefined>(params.date);
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const groupY = useRef(new Map<string, number>());
   // Only scroll once per tapped day, so a refetch after editing doesn't yank the list back.
   const scrolledFor = useRef<string | undefined>(undefined);
