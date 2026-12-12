@@ -521,5 +521,23 @@
     "error": "We couldn't turn on notifications. Try again in a moment.",
     "sent": "Notification sent.",
     "hourLabel": "{{hour}}:00"
+  },
+  "openFinance": {
+    "section": "Bank",
+    "footer": "Imports bank transactions and card bills into Zeno, used in forecasts.",
+    "title": "Bank account",
+    "connected": "Bank account connected",
+    "notConnected": "No bank connected",
+    "connect": "Connect bank",
+    "connecting": "Opening…",
+    "sync": "Sync now",
+    "syncing": "Syncing…",
+    "syncDone": "{{imported}} entries imported, {{skipped}} already there.",
+    "disconnect": "Disconnect bank",
+    "disconnectTitle": "Disconnect bank?",
+    "disconnectMessage": "Entries already imported stay in Zeno.",
+    "disconnectConfirm": "Disconnect",
+    "error": "Could not connect to the bank. Try again in a moment.",
+    "syncError": "Could not sync. Try again in a moment."
   }
 }

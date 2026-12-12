@@ -521,5 +521,23 @@
     "error": "No pudimos activar las notificaciones. Intenta de nuevo en un momento.",
     "sent": "Notificación enviada.",
     "hourLabel": "{{hour}}h"
+  },
+  "openFinance": {
+    "section": "Banco",
+    "footer": "Importa a Zeno las transacciones y facturas del banco, que se usan en las previsiones.",
+    "title": "Cuenta bancaria",
+    "connected": "Cuenta bancaria conectada",
+    "notConnected": "Ningún banco conectado",
+    "connect": "Conectar banco",
+    "connecting": "Abriendo…",
+    "sync": "Sincronizar ahora",
+    "syncing": "Sincronizando…",
+    "syncDone": "{{imported}} movimientos importados, {{skipped}} ya estaban.",
+    "disconnect": "Desconectar banco",
+    "disconnectTitle": "¿Desconectar banco?",
+    "disconnectMessage": "Los movimientos ya importados se quedan en Zeno.",
+    "disconnectConfirm": "Desconectar",
+    "error": "No se pudo conectar con el banco. Intenta de nuevo en unos minutos.",
+    "syncError": "No se pudo sincronizar. Intenta de nuevo en unos minutos."
   }
 }
