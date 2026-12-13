@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as openFinanceApi from '@/api/openFinance';
 import { openBankConnection } from '@/lib/openFinance';
 
-/** Tempo até o webhook connection.created chegar ao backend e a conexão aparecer na lista. */
+/** Pausa curta antes de reler o status, para dar tempo ao provedor de registrar a conexão recém-autorizada. */
 const WEBHOOK_SETTLE_MS = 5000;
 
 export function useOpenFinanceStatus() {
@@ -22,7 +22,7 @@ export function useSearchBanks(query: string) {
 
 /**
  * Abre a autorização do banco escolhido no navegador seguro e lê o retorno.
- * A conexão só aparece depois do webhook, por isso a lista é atualizada de novo após uma pausa.
+ * A lista é relida depois de uma pausa, porque o provedor pode demorar um pouco para registrar a conexão.
  */
 export function useConnectOpenFinance() {
   const queryClient = useQueryClient();

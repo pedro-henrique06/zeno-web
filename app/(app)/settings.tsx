@@ -76,7 +76,14 @@ export default function SettingsScreen() {
   const onPickBank = (bank: BankConnector) => {
     setBankPickerOpen(false);
     setNotice(null);
-    connectBank.mutate(bank.id, { onError: () => setNotice(t('openFinance.error')) });
+    connectBank.mutate(bank.id, {
+      onSuccess: (result) => {
+        // 'connected' aparece na lista; qualquer outro retorno precisa ser avisado, senão some sem explicação.
+        if (result === 'error') setNotice(t('openFinance.error'));
+        else if (result === 'canceled') setNotice(t('openFinance.notFinished'));
+      },
+      onError: () => setNotice(t('openFinance.error')),
+    });
   };
 
   const onSyncBank = () => {

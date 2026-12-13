@@ -543,6 +543,7 @@
     "searchLabel": "Banco",
     "searchPlaceholder": "Ex.: Nubank, Itaú, XP",
     "searchHint": "Digite pelo menos 2 letras para buscar.",
-    "noResults": "Nenhum banco encontrado."
+    "noResults": "Nenhum banco encontrado.",
+    "notFinished": "A conexão não foi concluída. Escolha o banco de novo para tentar outra vez."
   }
 }
