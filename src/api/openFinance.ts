@@ -1,9 +1,8 @@
 import apiClient, { unwrap } from './client';
+import type { ApiResponse, OpenFinanceStatus, OpenFinanceSyncResult } from '@/types';
 
-// O backend serializa enums como texto (JsonStringEnumConverter), por isso os tipos abaixo são strings.
+// O backend serializa enums como texto (JsonStringEnumConverter), por isso o tipo abaixo é string.
 export type BankConnectionStatus = 'Pending' | 'Connected' | 'Error' | 'Disconnected';
-export type BankAccountType = 'Checking' | 'Savings' | 'CreditCard';
-export type BankTransactionKind = 'Pix' | 'Debit' | 'Credit' | 'Transfer' | 'Other';
 
 export interface ConnectSession {
   /** cs_... */
@@ -15,60 +14,45 @@ export interface ConnectSession {
 
 export interface BankConnection {
   id: string;
-  /** Dono da conexão (custom_label). Null se a conexão não tem dono conhecido. */
+  /** Dono da conexão, como o backend a enxerga. O backend já devolve só as conexões do usuário logado. */
   userId: string | null;
   institutionName: string;
   status: BankConnectionStatus;
   lastSyncAt: string | null;
 }
 
-export interface BankAccount {
-  id: string;
-  connectionId: string;
-  name: string;
-  type: BankAccountType;
-  balance: number;
-  currency: string;
-}
-
-/** Valor negativo = saída, positivo = entrada. externalId evita duplicar lançamentos. */
-export interface BankTransaction {
-  externalId: string;
-  accountId: string;
-  /** yyyy-MM-dd */
-  date: string;
-  description: string;
-  amount: number;
-  category: string | null;
-  kind: BankTransactionKind;
-}
-
-export interface OpenFinanceSync {
-  accounts: BankAccount[];
-  transactions: BankTransaction[];
-  syncedAt: string;
-}
-
-/** Gera a sessão de autorização do banco. Lança erro 402 se o usuário não tem plano pago. */
-export function createConnectSession(bankId?: string): Promise<ConnectSession> {
-  return unwrap(apiClient.post('/openfinance/connect', { bankId }));
-}
-
+/** Conexões bancárias do usuário logado. */
 export function listBankConnections(): Promise<BankConnection[]> {
-  return unwrap(apiClient.get('/openfinance/connections'));
+  return unwrap(apiClient.get<ApiResponse<BankConnection[]>>('/openfinance/connections'));
+}
+
+/** Cria a sessão de autorização. O app abre `url` no navegador. 402 se o usuário não tem plano pago. */
+export function createConnectSession(bankId?: string): Promise<ConnectSession> {
+  return unwrap(apiClient.post<ApiResponse<ConnectSession>>('/openfinance/connect', { bankId }));
 }
 
 export async function deleteBankConnection(connectionId: string): Promise<void> {
   await apiClient.delete(`/openfinance/connections/${encodeURIComponent(connectionId)}`);
 }
 
+/** Conectado se houver pelo menos uma conexão ativa. */
+export async function getOpenFinanceStatus(): Promise<OpenFinanceStatus> {
+  const connections = await listBankConnections();
+  return { connected: connections.some((c) => c.status === 'Connected') };
+}
+
 /**
- * Busca contas e transações desde `from` (yyyy-MM-dd). Sem `from`, o backend usa os últimos 90 dias.
+ * Importa como lançamentos as transações efetivadas e as faturas de cartão das conexões.
+ * Itens já importados são ignorados. Sem datas, o backend usa os últimos 90 dias.
  */
-export function syncBankConnection(connectionId: string, from?: string): Promise<OpenFinanceSync> {
-  return unwrap(
-    apiClient.get(`/openfinance/connections/${encodeURIComponent(connectionId)}/sync`, {
-      params: from ? { from } : undefined,
-    }),
-  );
+export function syncOpenFinance(): Promise<OpenFinanceSyncResult> {
+  return unwrap(apiClient.post<ApiResponse<OpenFinanceSyncResult>>('/openfinance/sync', {}));
+}
+
+/** Desconecta todos os bancos do usuário. */
+export async function disconnectOpenFinance(): Promise<void> {
+  const connections = await listBankConnections();
+  for (const connection of connections) {
+    await deleteBankConnection(connection.id);
+  }
 }

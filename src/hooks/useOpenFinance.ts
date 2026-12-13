@@ -1,20 +1,28 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import * as WebBrowser from 'expo-web-browser';
 import * as openFinanceApi from '@/api/openFinance';
+import { openBankConnection } from '@/lib/openFinance';
+
+/** Tempo até o webhook connection.created chegar ao backend e a conexão aparecer na lista. */
+const WEBHOOK_SETTLE_MS = 5000;
 
 export function useOpenFinanceStatus() {
   return useQuery({ queryKey: ['openfinance-status'], queryFn: openFinanceApi.getOpenFinanceStatus });
 }
 
-/** Pega a URL de autorização no servidor e abre a página do Banco MCP. Ao fechar, atualiza o status. */
+/**
+ * Abre a autorização do banco no navegador seguro e lê o retorno.
+ * A conexão só aparece depois do webhook, por isso a lista é atualizada de novo após uma pausa.
+ */
 export function useConnectOpenFinance() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      const url = await openFinanceApi.getAuthorizationUrl();
-      await WebBrowser.openBrowserAsync(url);
+    mutationFn: () => openBankConnection(),
+    onSettled: (result) => {
+      queryClient.invalidateQueries({ queryKey: ['openfinance-status'] });
+      if (result === 'connected') {
+        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['openfinance-status'] }), WEBHOOK_SETTLE_MS);
+      }
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['openfinance-status'] }),
   });
 }
 
