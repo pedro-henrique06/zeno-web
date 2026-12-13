@@ -538,6 +538,11 @@
     "disconnectMessage": "Los movimientos ya importados se quedan en Zeno.",
     "disconnectConfirm": "Desconectar",
     "error": "No se pudo conectar con el banco. Intenta de nuevo en unos minutos.",
-    "syncError": "No se pudo sincronizar. Intenta de nuevo en unos minutos."
+    "syncError": "No se pudo sincronizar. Intenta de nuevo en unos minutos.",
+    "pickerTitle": "Elige tu banco",
+    "searchLabel": "Banco",
+    "searchPlaceholder": "Ej.: Nubank, Itaú, XP",
+    "searchHint": "Escribe al menos 2 letras para buscar.",
+    "noResults": "No se encontró ningún banco."
   }
 }

@@ -15,6 +15,8 @@ import {
   useOpenFinanceStatus,
   useSyncOpenFinance,
 } from '@/hooks/useOpenFinance';
+import { BankPickerSheet } from '@/components/BankPickerSheet';
+import type { BankConnector } from '@/api/openFinance';
 import type { PushSetupResult } from '@/lib/pushToken';
 import { brand, useTheme } from '@/theme/ThemeContext';
 
@@ -34,6 +36,7 @@ export default function SettingsScreen() {
   const connectBank = useConnectOpenFinance();
   const syncBank = useSyncOpenFinance();
   const disconnectBank = useDisconnectOpenFinance();
+  const [bankPickerOpen, setBankPickerOpen] = useState(false);
   const bankConnected = bank.data?.connected ?? false;
   const bankBusy = connectBank.isPending || syncBank.isPending || disconnectBank.isPending;
 
@@ -64,9 +67,16 @@ export default function SettingsScreen() {
     }
   };
 
+  // Abre a escolha do banco. Só depois de escolhido, o app pede a autorização ao backend.
   const onConnectBank = () => {
     setNotice(null);
-    connectBank.mutate(undefined, { onError: () => setNotice(t('openFinance.error')) });
+    setBankPickerOpen(true);
+  };
+
+  const onPickBank = (bank: BankConnector) => {
+    setBankPickerOpen(false);
+    setNotice(null);
+    connectBank.mutate(bank.id, { onError: () => setNotice(t('openFinance.error')) });
   };
 
   const onSyncBank = () => {
@@ -175,6 +185,7 @@ export default function SettingsScreen() {
           </View>
         )}
       </Section>
+      <BankPickerSheet visible={bankPickerOpen} onClose={() => setBankPickerOpen(false)} onPick={onPickBank} />
       {notice && (
         <Txt variant="small" muted style={{ marginTop: 12, marginHorizontal: 4 }}>
           {notice}

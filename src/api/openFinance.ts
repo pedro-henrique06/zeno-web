@@ -26,6 +26,19 @@ export function listBankConnections(): Promise<BankConnection[]> {
   return unwrap(apiClient.get<ApiResponse<BankConnection[]>>('/openfinance/connections'));
 }
 
+export interface BankConnector {
+  /** connector_id: é o bankId que vai para a sessão de conexão. */
+  id: string;
+  name: string;
+  access: string;
+  type: string;
+}
+
+/** Bancos disponíveis para conexão, pelo nome. O backend exige pelo menos 2 letras. */
+export function searchBanks(query: string): Promise<BankConnector[]> {
+  return unwrap(apiClient.get<ApiResponse<BankConnector[]>>('/openfinance/banks', { params: { q: query } }));
+}
+
 /** Cria a sessão de autorização. O app abre `url` no navegador. 402 se o usuário não tem plano pago. */
 export function createConnectSession(bankId?: string): Promise<ConnectSession> {
   return unwrap(apiClient.post<ApiResponse<ConnectSession>>('/openfinance/connect', { bankId }));

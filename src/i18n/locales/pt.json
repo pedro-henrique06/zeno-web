@@ -538,6 +538,11 @@
     "disconnectMessage": "Os lançamentos já importados continuam no Zeno.",
     "disconnectConfirm": "Desconectar",
     "error": "Não foi possível conectar ao banco. Tente de novo em instantes.",
-    "syncError": "Não foi possível sincronizar. Tente de novo em instantes."
+    "syncError": "Não foi possível sincronizar. Tente de novo em instantes.",
+    "pickerTitle": "Escolha o banco",
+    "searchLabel": "Banco",
+    "searchPlaceholder": "Ex.: Nubank, Itaú, XP",
+    "searchHint": "Digite pelo menos 2 letras para buscar.",
+    "noResults": "Nenhum banco encontrado."
   }
 }
