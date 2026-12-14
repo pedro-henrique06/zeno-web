@@ -524,7 +524,7 @@
   },
   "openFinance": {
     "section": "Banco",
-    "footer": "Importa para o Zeno as transações e faturas dos seus bancos, usadas nas previsões. Toque em um banco para desconectá-lo.",
+    "footer": "Importa para o Zeno as transações e faturas do banco, que são usadas nas previsões.",
     "title": "Conta bancária",
     "connected": "Conta bancária conectada",
     "notConnected": "Nenhum banco conectado",
@@ -539,13 +539,12 @@
     "disconnectConfirm": "Desconectar",
     "error": "Não foi possível conectar ao banco. Tente de novo em instantes.",
     "syncError": "Não foi possível sincronizar. Tente de novo em instantes.",
-    "addBank": "Adicionar banco",
-    "searchPlaceholder": "Buscar banco pelo nome",
-    "searching": "Buscando…",
-    "noBanks": "Nenhum banco encontrado.",
-    "pending": "Aguardando autorização",
-    "connectionError": "Precisa reconectar",
     "syncPartial": "{{imported}} lançamentos importados. {{failed}} banco(s) não responderam; tente de novo depois.",
-    "disconnectBankTitle": "Desconectar {{name}}?"
+    "pickerTitle": "Escolha o banco",
+    "searchLabel": "Banco",
+    "searchPlaceholder": "Ex.: Nubank, Itaú, XP",
+    "searchHint": "Digite pelo menos 2 letras para buscar.",
+    "noResults": "Nenhum banco encontrado.",
+    "notFinished": "A conexão não foi concluída. Escolha o banco de novo para tentar outra vez."
   }
 }
