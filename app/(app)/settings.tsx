@@ -89,7 +89,12 @@ export default function SettingsScreen() {
   const onSyncBank = () => {
     setNotice(null);
     syncBank.mutate(undefined, {
-      onSuccess: (r) => setNotice(t('openFinance.syncDone', { imported: r.imported, skipped: r.skipped })),
+      onSuccess: (r) =>
+        setNotice(
+          r.failedConnections > 0
+            ? t('openFinance.syncPartial', { imported: r.imported, failed: r.failedConnections })
+            : t('openFinance.syncDone', { imported: r.imported, skipped: r.skipped }),
+        ),
       onError: () => setNotice(t('openFinance.syncError')),
     });
   };

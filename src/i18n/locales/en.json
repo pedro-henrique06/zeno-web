@@ -539,6 +539,7 @@
     "disconnectConfirm": "Disconnect",
     "error": "Could not connect to the bank. Try again in a moment.",
     "syncError": "Could not sync. Try again in a moment.",
+    "syncPartial": "{{imported}} entries imported. {{failed}} bank(s) did not respond; try again later.",
     "pickerTitle": "Choose your bank",
     "searchLabel": "Bank",
     "searchPlaceholder": "E.g. Nubank, Itaú, XP",

@@ -301,6 +301,8 @@ export interface OpenFinanceSyncResult {
   accounts: number;
   imported: number;
   skipped: number;
+  /** Bancos que falharam nesta sincronização. Os demais foram importados normalmente. */
+  failedConnections: number;
 }
 
 export interface Goal {

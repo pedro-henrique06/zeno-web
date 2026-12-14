@@ -539,6 +539,7 @@
     "disconnectConfirm": "Desconectar",
     "error": "Não foi possível conectar ao banco. Tente de novo em instantes.",
     "syncError": "Não foi possível sincronizar. Tente de novo em instantes.",
+    "syncPartial": "{{imported}} lançamentos importados. {{failed}} banco(s) não responderam; tente de novo depois.",
     "pickerTitle": "Escolha o banco",
     "searchLabel": "Banco",
     "searchPlaceholder": "Ex.: Nubank, Itaú, XP",
