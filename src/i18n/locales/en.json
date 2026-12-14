@@ -524,7 +524,7 @@
   },
   "openFinance": {
     "section": "Bank",
-    "footer": "Imports bank transactions and card bills into Zeno, used in forecasts.",
+    "footer": "Imports transactions and card bills from your banks into Zeno, used in forecasts. Tap a bank to disconnect it.",
     "title": "Bank account",
     "connected": "Bank account connected",
     "notConnected": "No bank connected",
@@ -538,6 +538,14 @@
     "disconnectMessage": "Entries already imported stay in Zeno.",
     "disconnectConfirm": "Disconnect",
     "error": "Could not connect to the bank. Try again in a moment.",
-    "syncError": "Could not sync. Try again in a moment."
+    "syncError": "Could not sync. Try again in a moment.",
+    "addBank": "Add bank",
+    "searchPlaceholder": "Search bank by name",
+    "searching": "Searching…",
+    "noBanks": "No bank found.",
+    "pending": "Waiting for authorization",
+    "connectionError": "Needs to reconnect",
+    "syncPartial": "{{imported}} entries imported. {{failed}} bank(s) did not respond; try again later.",
+    "disconnectBankTitle": "Disconnect {{name}}?"
   }
 }

@@ -524,7 +524,7 @@
   },
   "openFinance": {
     "section": "Banco",
-    "footer": "Importa a Zeno las transacciones y facturas del banco, que se usan en las previsiones.",
+    "footer": "Importa a Zeno las transacciones y facturas de tus bancos, que se usan en las previsiones. Toca un banco para desconectarlo.",
     "title": "Cuenta bancaria",
     "connected": "Cuenta bancaria conectada",
     "notConnected": "Ningún banco conectado",
@@ -538,6 +538,14 @@
     "disconnectMessage": "Los movimientos ya importados se quedan en Zeno.",
     "disconnectConfirm": "Desconectar",
     "error": "No se pudo conectar con el banco. Intenta de nuevo en unos minutos.",
-    "syncError": "No se pudo sincronizar. Intenta de nuevo en unos minutos."
+    "syncError": "No se pudo sincronizar. Intenta de nuevo en unos minutos.",
+    "addBank": "Agregar banco",
+    "searchPlaceholder": "Buscar banco por nombre",
+    "searching": "Buscando…",
+    "noBanks": "No se encontró ningún banco.",
+    "pending": "Esperando autorización",
+    "connectionError": "Necesita reconectarse",
+    "syncPartial": "{{imported}} movimientos importados. {{failed}} banco(s) no respondieron; intenta de nuevo más tarde.",
+    "disconnectBankTitle": "¿Desconectar {{name}}?"
   }
 }

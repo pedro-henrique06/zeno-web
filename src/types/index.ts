@@ -289,18 +289,34 @@ export interface ApiResponse<T> {
   errors: string[];
 }
 
-export interface OpenFinanceStatus {
-  connected: boolean;
+/** Conexão de um banco. Status vem do backend como texto (Connected, Error, Pending...). */
+export interface BankConnection {
+  id: string;
+  userId: string | null;
+  institutionName: string;
+  status: string;
+  lastSyncAt: string | null;
 }
 
-export interface OpenFinanceAuthorization {
-  authorizationUrl: string;
+/** Banco disponível para conexão. id é o bankId usado ao conectar. */
+export interface BankConnector {
+  id: string;
+  name: string;
+  access: string;
+  type: string;
+}
+
+export interface ConnectSession {
+  id: string;
+  url: string;
+  expiresAt: string | null;
 }
 
 export interface OpenFinanceSyncResult {
   accounts: number;
   imported: number;
   skipped: number;
+  failedConnections: number;
 }
 
 export interface Goal {

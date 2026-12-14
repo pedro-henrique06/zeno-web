@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Switch, View } from 'react-native';
+import { Alert, Switch, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Row, Screen, Section, Segmented, Txt } from '@/ui';
 import {
@@ -10,11 +10,13 @@ import {
   useUpdateNotificationPreference,
 } from '@/hooks/useNotifications';
 import {
-  useConnectOpenFinance,
-  useDisconnectOpenFinance,
-  useOpenFinanceStatus,
+  useBankConnections,
+  useConnectBank,
+  useDisconnectBank,
+  useSearchBanks,
   useSyncOpenFinance,
 } from '@/hooks/useOpenFinance';
+import type { BankConnection } from '@/types';
 import type { PushSetupResult } from '@/lib/pushToken';
 import { brand, useTheme } from '@/theme/ThemeContext';
 
@@ -30,11 +32,13 @@ export default function SettingsScreen() {
   const updatePreference = useUpdateNotificationPreference();
   const sendTest = useSendTestNotification();
   const [notice, setNotice] = useState<string | null>(null);
-  const bank = useOpenFinanceStatus();
-  const connectBank = useConnectOpenFinance();
+  const [bankQuery, setBankQuery] = useState('');
+  const connections = useBankConnections();
+  const banks = useSearchBanks(bankQuery);
+  const connectBank = useConnectBank();
   const syncBank = useSyncOpenFinance();
-  const disconnectBank = useDisconnectOpenFinance();
-  const bankConnected = bank.data?.connected ?? false;
+  const disconnectBank = useDisconnectBank();
+  const bankList = connections.data ?? [];
   const bankBusy = connectBank.isPending || syncBank.isPending || disconnectBank.isPending;
 
   const zone = preference?.timeZoneId || DEFAULT_ZONE;
@@ -64,31 +68,53 @@ export default function SettingsScreen() {
     }
   };
 
-  const onConnectBank = () => {
+  const statusLabel = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'connected':
+        return t('openFinance.connected');
+      case 'error':
+        return t('openFinance.connectionError');
+      case 'pending':
+        return t('openFinance.pending');
+      default:
+        return t('openFinance.notConnected');
+    }
+  };
+
+  const onConnectBank = (bankId: string) => {
     setNotice(null);
-    connectBank.mutate(undefined, { onError: () => setNotice(t('openFinance.error')) });
+    connectBank.mutate(bankId, { onError: () => setNotice(t('openFinance.error')) });
   };
 
   const onSyncBank = () => {
     setNotice(null);
     syncBank.mutate(undefined, {
-      onSuccess: (r) => setNotice(t('openFinance.syncDone', { imported: r.imported, skipped: r.skipped })),
+      onSuccess: (r) =>
+        setNotice(
+          r.failedConnections > 0
+            ? t('openFinance.syncPartial', { imported: r.imported, failed: r.failedConnections })
+            : t('openFinance.syncDone', { imported: r.imported, skipped: r.skipped }),
+        ),
       onError: () => setNotice(t('openFinance.syncError')),
     });
   };
 
-  const onDisconnectBank = () => {
-    Alert.alert(t('openFinance.disconnectTitle'), t('openFinance.disconnectMessage'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('openFinance.disconnectConfirm'),
-        style: 'destructive',
-        onPress: () => {
-          setNotice(null);
-          disconnectBank.mutate(undefined, { onError: () => setNotice(t('openFinance.error')) });
+  const onDisconnectBank = (connection: BankConnection) => {
+    Alert.alert(
+      t('openFinance.disconnectBankTitle', { name: connection.institutionName }),
+      t('openFinance.disconnectMessage'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('openFinance.disconnectConfirm'),
+          style: 'destructive',
+          onPress: () => {
+            setNotice(null);
+            disconnectBank.mutate(connection.id, { onError: () => setNotice(t('openFinance.error')) });
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   return (
@@ -142,27 +168,24 @@ export default function SettingsScreen() {
         )}
       </Section>
       <Section title={t('openFinance.section')} footer={t('openFinance.footer')}>
-        <Row
-          icon="business-outline"
-          title={t('openFinance.title')}
-          subtitle={
-            bank.isError ? t('openFinance.error') : bankConnected ? t('openFinance.connected') : t('openFinance.notConnected')
-          }
-          last={!bankConnected}
-        />
-        {!bank.isLoading && !bankConnected && (
-          <View style={{ padding: 14 }}>
-            <Button
-              icon="link-outline"
-              title={connectBank.isPending ? t('openFinance.connecting') : t('openFinance.connect')}
-              loading={connectBank.isPending}
-              disabled={bankBusy}
-              onPress={onConnectBank}
-            />
-          </View>
+        {connections.isError && (
+          <Row icon="business-outline" title={t('openFinance.error')} last={false} />
         )}
-        {bankConnected && (
-          <View style={{ padding: 14, gap: 10 }}>
+        {bankList.map((connection) => (
+          <Row
+            key={connection.id}
+            icon="business-outline"
+            title={connection.institutionName}
+            subtitle={statusLabel(connection.status)}
+            onPress={bankBusy ? undefined : () => onDisconnectBank(connection)}
+            last={false}
+          />
+        ))}
+        {!connections.isLoading && !connections.isError && bankList.length === 0 && (
+          <Row icon="business-outline" title={t('openFinance.notConnected')} last={false} />
+        )}
+        <View style={{ padding: 14, gap: 10 }}>
+          {bankList.length > 0 && (
             <Button
               variant="secondary"
               icon="sync-outline"
@@ -171,9 +194,47 @@ export default function SettingsScreen() {
               disabled={bankBusy}
               onPress={onSyncBank}
             />
-            <Button variant="ghost" title={t('openFinance.disconnect')} disabled={bankBusy} onPress={onDisconnectBank} />
-          </View>
-        )}
+          )}
+          <TextInput
+            value={bankQuery}
+            onChangeText={setBankQuery}
+            placeholder={t('openFinance.searchPlaceholder')}
+            placeholderTextColor={colors.textDisabled}
+            autoCapitalize="none"
+            autoCorrect={false}
+            editable={!bankBusy}
+            accessibilityLabel={t('openFinance.addBank')}
+            style={{
+              backgroundColor: colors.fill,
+              color: colors.text,
+              borderRadius: 12,
+              paddingHorizontal: 14,
+              paddingVertical: 12,
+              fontSize: 16,
+            }}
+          />
+          {bankQuery.trim().length >= 2 && banks.isFetching && (
+            <Txt variant="small" muted>
+              {t('openFinance.searching')}
+            </Txt>
+          )}
+          {banks.data?.map((bank) => (
+            <Button
+              key={bank.id}
+              variant="ghost"
+              icon="link-outline"
+              title={bank.name}
+              loading={connectBank.isPending && connectBank.variables === bank.id}
+              disabled={bankBusy}
+              onPress={() => onConnectBank(bank.id)}
+            />
+          ))}
+          {bankQuery.trim().length >= 2 && banks.isSuccess && banks.data.length === 0 && (
+            <Txt variant="small" muted>
+              {t('openFinance.noBanks')}
+            </Txt>
+          )}
+        </View>
       </Section>
       {notice && (
         <Txt variant="small" muted style={{ marginTop: 12, marginHorizontal: 4 }}>
