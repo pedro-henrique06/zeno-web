@@ -538,6 +538,12 @@
     "disconnectMessage": "Entries already imported stay in Zeno.",
     "disconnectConfirm": "Disconnect",
     "error": "Could not connect to the bank. Try again in a moment.",
-    "syncError": "Could not sync. Try again in a moment."
+    "syncError": "Could not sync. Try again in a moment.",
+    "pickerTitle": "Choose your bank",
+    "searchLabel": "Bank",
+    "searchPlaceholder": "E.g. Nubank, Itaú, XP",
+    "searchHint": "Type at least 2 letters to search.",
+    "noResults": "No bank found.",
+    "notFinished": "The connection wasn't completed. Choose the bank again to retry."
   }
 }
