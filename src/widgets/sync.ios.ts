@@ -1,32 +1,60 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+import { requireOptionalNativeModule } from 'expo';
 import { getCalendars } from 'expo-localization';
 import { getMyWidgetSummary, type WidgetSummary } from '@/api/widget';
 import { useAuth } from '@/contexts/AuthContext';
 import i18n, { LANGUAGE_TO_I18N } from '@/i18n';
 import { formatCurrency } from '@/utils/currency';
-import GoalWidget from './GoalWidget';
-import TodayWidget from './TodayWidget';
 import { WIDGET_SUMMARY_KEY } from './queryKey';
+
+type WidgetModules = {
+  TodayWidget: typeof import('./TodayWidget').default;
+  GoalWidget: typeof import('./GoalWidget').default;
+};
+
+let widgetModules: WidgetModules | null | undefined;
+
+/**
+ * The widgets need the ExpoWidgets native module, which Expo Go doesn't include. Loading them lazily
+ * lets the app start there; in builds that have the widget extension they load as before.
+ */
+function loadWidgets(): WidgetModules | null {
+  if (widgetModules === undefined) {
+    // Checked before requiring expo-widgets: evaluating that module without the native side throws.
+    widgetModules = requireOptionalNativeModule('ExpoWidgets')
+      ? {
+          TodayWidget: require('./TodayWidget').default,
+          GoalWidget: require('./GoalWidget').default,
+        }
+      : null;
+    if (!widgetModules) console.info('Home widgets unavailable in this build');
+  }
+  return widgetModules;
+}
 
 function deviceTimeZone(): string {
   return getCalendars()[0]?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 function pushSignedOut() {
+  const widgets = loadWidgets();
+  if (!widgets) return;
   const emptyText = i18n.t('widget.native.signedOut');
-  TodayWidget.updateSnapshot({ ready: false, emptyText });
-  GoalWidget.updateSnapshot({ ready: false, hasGoal: false, emptyText });
+  widgets.TodayWidget.updateSnapshot({ ready: false, emptyText });
+  widgets.GoalWidget.updateSnapshot({ ready: false, hasGoal: false, emptyText });
 }
 
 function pushSummary(summary: WidgetSummary) {
+  const widgets = loadWidgets();
+  if (!widgets) return;
   // The widget follows the account's language and currency, like the rest of the app.
   const t = i18n.getFixedT(LANGUAGE_TO_I18N[summary.language] ?? i18n.language);
   const money = (value: number) => formatCurrency(value, summary.currency, summary.language);
   const goal = summary.goal;
 
-  TodayWidget.updateSnapshot({
+  widgets.TodayWidget.updateSnapshot({
     ready: true,
     emptyText: '',
     todayLabel: t('widget.native.today'),
@@ -38,7 +66,7 @@ function pushSummary(summary: WidgetSummary) {
     monthNegative: summary.monthBalance < 0,
   });
 
-  GoalWidget.updateSnapshot({
+  widgets.GoalWidget.updateSnapshot({
     ready: true,
     hasGoal: !!goal,
     emptyText: t('widget.native.noGoal'),

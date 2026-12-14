@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, TextInput, type TextInputInstance, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import dayjs from 'dayjs';
 import * as Haptics from 'expo-haptics';
@@ -127,7 +127,7 @@ export function EntryForm({
   const update = useUpdateEntry();
   const remove = useDeleteEntry();
   const isEditing = !!entry;
-  const amountRef = useRef<TextInput>(null);
+  const amountRef = useRef<TextInputInstance>(null);
   useEffect(() => {
     if (focusSignal !== undefined) amountRef.current?.focus();
   }, [focusSignal]);

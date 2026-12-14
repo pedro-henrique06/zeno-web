@@ -7,6 +7,7 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   TextInput,
@@ -328,7 +329,7 @@ export function Screen({
   onRefresh?: () => void;
   scroll?: boolean;
   padded?: boolean;
-  scrollRef?: RefObject<ScrollView | null>;
+  scrollRef?: RefObject<ScrollViewInstance | null>;
 }) {
   const { colors } = useTheme();
   const content = padded ? { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 } : undefined;
